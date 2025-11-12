@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FitChat - Conversa</title>
+  <style>
+    /* reset simples */
+    * { box-sizing: border-box; }
+    html,body { height: 90%; margin: 0; font-family: Inter, Roboto, "Helvetica Neue", Arial; background:#e9edef; color:#111; }
+
+    /* layout */
+    .app {
+      max-width: 920px;
+      height: 90vh;
+      margin: 24px auto;
+      background: linear-gradient(180deg,#f7f9fa,#eef3f4);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(20,30,40,0.12);
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      overflow: hidden;
+    }
+
+    /* sidebar (lista de conversas fictícia) */
+    .sidebar {
+      background: #fff;
+      border-right: 1px solid #e6ebec;
+      padding: 12px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .sidebar .header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:6px 8px;
+    }
+    .btn {
+      background:#06b761; color:#fff; border:none; padding:8px 10px; border-radius:8px; cursor:pointer;
+      font-weight:600;
+    }
+    .conv-list { margin-top:8px; overflow:auto; padding-right:6px; }
+    .conv-item { display:flex; gap:10px; padding:8px; align-items:center; border-radius:8px; cursor:pointer; }
+    .conv-item:hover { background:#f3f7f7; }
+    .avatar { width:40px; height:40px; border-radius:50%; background:#cfeee0; display:flex; align-items:center; justify-content:center; font-weight:700; color:#036b2f; }
+
+    /* chat area */
+    .chat {
+      display:flex;
+      flex-direction:column;
+      height:100%;
+    }
+
+    .chat-header {
+      padding:14px 18px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      border-bottom:1px solid #e6ebec;
+      background:linear-gradient(90deg, rgba(255,255,255,0.9), rgba(255,255,255,0.6));
+    }
+    .chat-header .title { font-weight:700; }
+    .chat-body {
+      flex:1;
+      overflow:auto;
+      padding:18px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    /* message bubbles */
+    .msgs { display:flex; flex-direction:column; gap:10px; }
+    .msg {
+      max-width:78%;
+      padding:10px 12px;
+      border-radius:14px;
+      line-height:1.4;
+      position:relative;
+      word-wrap:break-word;
+      box-shadow: 0 1px 0 rgba(0,0,0,0.03);
+    }
+    .msg.me { align-self:flex-end; background: linear-gradient(180deg,#06b761,#06a75b); color:white; border-bottom-right-radius:6px; }
+    .msg.bot { align-self:flex-start; background:#fff; color:#111; border-bottom-left-radius:6px; border:1px solid #e6ebec; }
+    .meta { font-size:11px; margin-top:6px; opacity:0.7; display:flex; gap:8px; align-items:center; }
+
+    .typing {
+      display:inline-flex; gap:6px; align-items:center;
+    }
+    .dot {
+      width:7px; height:7px; border-radius:50%; background:#999; animation: blink 1s infinite;
+    }
+    .dot:nth-child(2){ animation-delay:0.15s }
+    .dot:nth-child(3){ animation-delay:0.3s }
+    @keyframes blink{ 0%{ opacity:0.2 } 50%{ opacity:1 } 100%{ opacity:0.2 } }
+
+    /* composer */
+    .composer {
+      border-top:1px solid #e6ebec;
+      padding:12px;
+      display:flex;
+      gap:8px;
+      align-items:flex-end;
+      background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.95));
+    }
+    textarea { width:100%; min-height:44px; max-height:140px; resize:none; padding:10px; border-radius:10px; border:1px solid #d6e0e0; font-size:15px; outline:none; }
+    .send-btn { padding:10px 12px; border-radius:10px; border:none; background:#2b9f5b; color:#fff; font-weight:700; cursor:pointer; display:flex; gap:8px; align-items:center; }
+    .send-btn[disabled] { opacity:0.5; cursor:not-allowed; }
+
+    /* small controls area for endpoint */
+    .controls { display:flex; gap:8px; align-items:center; padding:8px 12px; font-size:13px; background:#f8fbfb; border-top:1px solid #eef3f4; }
+    .controls input[type="text"]{ padding:8px; border-radius:8px; border:1px solid #d6e0e0; width:100%; }
+
+    /* responsive */
+    @media (max-width:760px){
+      .app { grid-template-columns: 1fr; height: 95vh; margin:8px; }
+      .sidebar { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Chat app demo">
+    <aside class="sidebar" aria-hidden="false">
+      <div class="header">
+        <div style="font-weight:700">Conversas</div>
+        <button id="newConv" class="btn">Nova</button>
+      </div>
+      <div class="conv-list" id="conversations">
+        <!-- conversas podem ser adicionadas aqui -->
+        <div class="conv-item" data-id="default">
+          <div class="avatar">U</div>
+          <div>
+            <div style="font-weight:700">Chat Demo</div>
+            <div style="font-size:12px; color:#666;">Conversa ativa</div>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1"></div>
+      <div style="font-size:12px; color:#666; padding-top:6px;">Feito com ♥ — exemplo</div>
+    </aside>
+
+    <main class="chat" role="main">
+      <div class="chat-header" aria-hidden="false">
+        <div class="avatar">AI</div>
+        <div>
+          <div class="title">Assistente</div>
+          <div style="font-size:13px; color:#556;">Ativo</div>
+        </div>
+      </div>
+
+      <div class="chat-body" id="chatBody">
+        <div class="msgs" id="messages" aria-live="polite" aria-atomic="false">
+          <!-- mensagens -->
+        </div>
+      </div>
+
+      <div class="controls">
+        <label for="apiEndpoint" style="font-weight:600;">Endpoint:</label>
+        <input id="apiEndpoint" type="text" placeholder="https://meu-backend.com/chat" value="/api/chat" />
+        <label for="apiKey" style="margin-left:8px; font-weight:600;">Chave (opcional):</label>
+        <input id="apiKey" type="text" placeholder="Coloque chave se precisar" style="width:200px" />
+      </div>
+
+      <div class="composer" role="region" aria-label="composer">
+        <textarea id="input" placeholder="Digite uma mensagem... (Enter para enviar, Shift+Enter para nova linha)"></textarea>
+        <button id="send" class="send-btn">Enviar</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /***********************************************
+     * Config / Observações:
+     * - O campo "Endpoint" (input#apiEndpoint) deve apontar para o seu endpoint que aceita:
+     *   POST { message: "texto" } e retorna { reply: "texto" } ou faz stream de texto.
+     * - Caso sua API necessite chave, passe no campo "Chave" e o script adicionará
+     *   `Authorization: Bearer <chave>` no header (ou mude conforme necessário).
+     * - CORS: se for chamado direto do browser, o servidor precisa permitir CORS.
+     ***********************************************/
+
+    const messagesEl = document.getElementById('messages');
+    const inputEl = document.getElementById('input');
+    const sendBtn = document.getElementById('send');
+    const apiEndpointEl = document.getElementById('apiEndpoint');
+    const apiKeyEl = document.getElementById('apiKey');
+
+    // chat state (poderia vir do servidor ou localStorage)
+    let state = {
+      id: 'default',
+      messages: JSON.parse(localStorage.getItem('chat_messages_v1') || '[]'),
+      loading: false
+    };
+
+    // Render inicial
+    function renderMessages() {
+      messagesEl.innerHTML = '';
+      for (const m of state.messages) {
+        messagesEl.appendChild(renderMessageNode(m));
+      }
+      scrollToBottom();
+    }
+
+    function renderMessageNode(m) {
+      const node = document.createElement('div');
+      node.className = 'msg ' + (m.from === 'me' ? 'me' : 'bot');
+      node.dataset.id = m.id || '';
+      node.innerHTML = `<div class="content">${escapeHtml(m.text)}</div>
+                        <div class="meta"><span>${m.from === 'me' ? 'Você' : 'Assistente'}</span><span>•</span><span>${formatTimestamp(m.ts)}</span></div>`;
+      return node;
+    }
+
+    function formatTimestamp(ts) {
+      const d = new Date(ts);
+      return d.toLocaleString(); // pode personalizar
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+    }
+
+    function scrollToBottom() {
+      const body = document.getElementById('chatBody');
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function saveState() {
+      localStorage.setItem('chat_messages_v1', JSON.stringify(state.messages));
+    }
+
+    // adiciona mensagem local (usuário ou bot)
+    function addMessage(from, text, opts = {}) {
+      const m = { id: 'm_' + Date.now() + '_' + Math.floor(Math.random()*9999), from, text, ts: Date.now(), ...opts };
+      state.messages.push(m);
+      messagesEl.appendChild(renderMessageNode(m));
+      saveState();
+      scrollToBottom();
+      return m;
+    }
+
+    // Atualiza o último balão do bot (para streaming)
+    function updateBotMessageText(msgId, newText) {
+      const el = messagesEl.querySelector(`[data-id="${msgId}"]`);
+      if (el) {
+        el.querySelector('.content').innerHTML = escapeHtml(newText);
+        el.querySelector('.meta span:nth-child(3)').textContent = formatTimestamp(Date.now());
+        saveState();
+      }
+    }
+
+    // Indicador de "digitando..."
+    function showTyping() {
+      const el = document.createElement('div');
+      el.className = 'msg bot';
+      el.id = 'typingIndicator';
+      el.innerHTML = `<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                      <div class="meta"><span>Assistente</span><span>•</span><span>${formatTimestamp(Date.now())}</span></div>`;
+      messagesEl.appendChild(el);
+      scrollToBottom();
+    }
+    function removeTyping() {
+      const el = document.getElementById('typingIndicator');
+      if (el) el.remove();
+    }
+
+    // Enviar texto para a API (com tentativa de streaming)
+    async function sendToApi(text) {
+      const endpoint = apiEndpointEl.value.trim();
+      if (!endpoint) throw new Error('Defina o endpoint da API.');
+
+      const headers = { 'Accept': 'application/json', 'Content-Type': 'application/json' };
+      const apiKey = apiKeyEl.value.trim();
+      if (apiKey) headers['Authorization'] = 'Bearer ' + apiKey;
+
+      // Requisição fetch com suporte a streaming de texto:
+      const controller = new AbortController();
+      const body = JSON.stringify({ message: text });
+
+      const res = await fetch(endpoint, { method:'POST', headers, body, signal: controller.signal });
+
+      if (!res.ok) {
+        // tenta ler corpo de erro
+        let errText;
+        try { errText = await res.text(); } catch(e){ errText = res.statusText; }
+        throw new Error(`Erro ${res.status}: ${errText}`);
+      }
+
+      // Se o response tem tipo 'text/event-stream' ou body stream, tentamos ler progressivamente
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('text/event-stream') || contentType.includes('text/plain')) {
+        // streaming textual: consumimos o body como stream de texto e retornamos iterador
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let done = false;
+        while (!done) {
+          const { value, done: rdone } = await reader.read();
+          if (value) {
+            const chunk = decoder.decode(value, { stream: true });
+            yield chunk; // this makes function a generator — but JS doesn't allow async function to be both async and generator
+          }
+          done = rdone;
+        }
+        return; // fallback
+      }
+
+      // Caso normal JSON
+      const json = await res.json();
+      // Supondo resposta { reply: "texto" } ou { message: "texto" }
+      return json;
+    }
+
+    // Nota: browsers não permitem `yield` dentro de async function diretamente.
+    // Para contornar e ainda oferecer streaming, implementamos uma versão alternativa:
+    async function sendToApiWithStreamingSupport(text, {onChunk} = {}) {
+      const endpoint = apiEndpointEl.value.trim();
+      if (!endpoint) throw new Error('Defina o endpoint da API.');
+      const headers = { 'Accept': '*/*', 'Content-Type': 'application/json' };
+      const apiKey = apiKeyEl.value.trim();
+      if (apiKey) headers['Authorization'] = 'Bearer ' + apiKey;
+
+      const res = await fetch(endpoint, { method:'POST', headers, body: JSON.stringify({ message: text }) });
+
+      if (!res.ok) {
+        let errText;
+        try { errText = await res.text(); } catch(e){ errText = res.statusText; }
+        throw new Error(`Erro ${res.status}: ${errText}`);
+      }
+
+      // Se for stream, lemos incrementalmente
+      const contentType = res.headers.get('content-type') || '';
+      if (res.body && (contentType.includes('text/event-stream') || contentType.includes('application/octet-stream') || contentType.includes('text/plain'))) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let done = false;
+        while (!done) {
+          const { value, done: rdone } = await reader.read();
+          if (value) {
+            const chunk = decoder.decode(value, { stream: true });
+            if (onChunk) onChunk(chunk);
+          }
+          done = rdone;
+        }
+        return { streamed: true };
+      }
+
+      // Se não for stream, parseia JSON
+      const json = await res.json();
+      return { streamed: false, json };
+    }
+
+    // Fluxo principal: enviar msg do usuário, criar bolha, chamar API, mostrar resposta
+    async function handleSend() {
+      const text = inputEl.value.trim();
+      if (!text) return;
+      inputEl.value = '';
+      inputEl.focus();
+
+      // adicionar bolha do usuário
+      addMessage('me', text);
+
+      // adicionar bot placeholder (vazio) e typing
+      showTyping();
+      const botMsg = addMessage('bot', ''); // placeholder com id
+
+      sendBtn.disabled = true;
+      try {
+        // Usamos a função com suporte a streaming:
+        let accumulated = '';
+        const onChunk = (chunk) => {
+          accumulated += chunk;
+          updateBotMessageText(botMsg.id, accumulated);
+        };
+
+        const result = await sendToApiWithStreamingSupport(text, { onChunk });
+
+        removeTyping();
+        if (result && result.streamed === false && result.json) {
+          // API retornou JSON com reply
+          const reply = result.json.reply || result.json.message || JSON.stringify(result.json);
+          updateBotMessageText(botMsg.id, reply);
+          // salvamos no state
+          const idx = state.messages.findIndex(m => m.id === botMsg.id);
+          if (idx >= 0) state.messages[idx].text = reply;
+          saveState();
+        } else if (result && result.streamed === true) {
+          // já atualizamos via chunks
+          const idx = state.messages.findIndex(m => m.id === botMsg.id);
+          if (idx >= 0) state.messages[idx].text = state.messages[idx].text || accumulated;
+          saveState();
+        } else {
+          // fallback: tentar ler como texto (caso servidor retorne plain text)
+          const fallbackText = accumulated || 'Resposta vazia.';
+          updateBotMessageText(botMsg.id, fallbackText);
+          const idx = state.messages.findIndex(m => m.id === botMsg.id);
+          if (idx >= 0) state.messages[idx].text = fallbackText;
+          saveState();
+        }
+      } catch (err) {
+        removeTyping();
+        const errMsg = `Erro ao chamar API: ${err.message || err}`;
+        updateBotMessageText(botMsg.id, errMsg);
+        const idx = state.messages.findIndex(m => m.id === botMsg.id);
+        if (idx >= 0) state.messages[idx].text = errMsg;
+        saveState();
+      } finally {
+        sendBtn.disabled = false;
+        scrollToBottom();
+      }
+    }
+
+    // eventos
+    sendBtn.addEventListener('click', handleSend);
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    });
+
+    // inicializar render
+    renderMessages();
+
+    // permitir clicar em conversa (apenas demo)
+    document.getElementById('conversations').addEventListener('click', (ev) => {
+      const item = ev.target.closest('.conv-item');
+      if (!item) return;
+      // futuramente trocar conversa
+      // hoje apenas foca na demo: limpa localStorage se segurar shift
+      if (ev.shiftKey) {
+        localStorage.removeItem('chat_messages_v1');
+        state.messages = [];
+        renderMessages();
+      }
+    });
+
+    // Ctrl+K para focar no input (ajuda)
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        inputEl.focus();
+      }
+    });
+
+    // small UX: mostrar typing indicator ao clicar enviar manualmente
+    inputEl.addEventListener('input', () => {
+      // possivel lugar para 'is typing' em tempo real
+    });
+
+    // Para demonstração: preenche com mensagem de boas-vindas se estiver vazio
+    if (state.messages.length === 0) {
+      addMessage('bot', 'Olá! Sou um assistente demo. Escreva uma mensagem e eu enviarei para seu endpoint configurado.');
+    }
+  </script>
+</body>
+</html>
