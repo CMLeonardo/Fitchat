@@ -1,0 +1,235 @@
+/* reset simples */
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  font-family: 'Sarala', sans-serif;
+  background: linear-gradient(55deg,#0B2C7D, #36B8FF);
+  color: #111;
+}
+
+header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    padding: 20px;
+    width: 100%;
+    height: 100px;
+    border-bottom: 0.4px solid rgb(232, 244, 248);
+}
+
+.imgHeader {
+    height: 80px;
+    width: 80px;
+    border-radius: 40px;
+}
+
+header nav {
+    display: flex;
+    gap: 32px;
+}
+
+header nav a {
+    font-family: 'Sarala', sans-serif;
+    text-decoration: none;
+    color: rgb(211, 237, 241);
+    font-size: 18px;
+}
+
+header nav a:hover {
+    color: #fff;
+    transform: scale(1.01);
+    transition: .2s;
+}
+
+
+/* layout principal */
+.app {
+  max-width: 920px;
+  height: 80vh;
+  margin: 5vh auto;
+  background: linear-gradient(180deg, #f7f9fa, #eef3f4);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(20,30,40,0.12);
+  display: flex;
+  flex-direction: column; /* empilha o conteúdo */
+  overflow: hidden;
+}
+
+/* avatar */
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #36B8FF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #0B2C7D;
+}
+
+/* chat area */
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* ocupa toda a área interna da app */
+}
+
+/* cabeçalho do chat */
+.chat-header {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #e6ebec;
+  background: linear-gradient(90deg, rgba(255,255,255,0.9), rgba(255,255,255,0.6));
+  flex-shrink: 0; /* evita encolher */
+}
+
+/* corpo do chat */
+.chat-body {
+  flex: 1; /* ocupa o máximo possível */
+  overflow-y: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end; /* mensagens ficam na parte de baixo */
+  gap: 10px;
+}
+
+/* mensagens */
+.msgs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.msg {
+  max-width: 78%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  line-height: 1.4;
+  position: relative;
+  word-wrap: break-word;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.03);
+}
+
+.msg.me {
+  align-self: flex-end;
+  background:#0B2C7D;
+  color: white;
+  border-bottom-right-radius: 6px;
+}
+
+.msg.bot {
+  align-self: flex-start;
+  background: #fff;
+  color: #111;
+  border-bottom-left-radius: 6px;
+  border: 1px solid #e6ebec;
+}
+
+.meta {
+  font-size: 11px;
+  margin-top: 6px;
+  opacity: 0.7;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* animação digitando */
+.typing {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #999;
+  animation: blink 1s infinite;
+}
+.dot:nth-child(2) { animation-delay: 0.15s; }
+.dot:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes blink {
+  0% { opacity: 0.2 }
+  50% { opacity: 1 }
+  100% { opacity: 0.2 }
+}
+
+/* composer */
+.composer {
+  border-top: 1px solid #e6ebec;
+  padding: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.95));
+  flex-shrink: 0;
+}
+
+textarea {
+  width: 100%;
+  min-height: 44px;
+  max-height: 140px;
+  resize: none;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #d6e0e0;
+  font-size: 15px;
+  outline: none;
+}
+
+.send-btn {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: none;
+  background: #0B2C7D;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.send-btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* controles */
+.controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+  font-size: 13px;
+  background: #f8fbfb;
+  border-top: 1px solid #eef3f4;
+  flex-shrink: 0;
+}
+
+.controls input[type="text"] {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #d6e0e0;
+  width: 100%;
+}
+
+/* responsivo */
+@media (max-width: 760px) {
+  .app {
+    grid-template-columns: 1fr;
+    height: 95vh;
+    margin: 8px;
+  }
+}
