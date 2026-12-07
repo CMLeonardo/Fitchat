@@ -3,42 +3,72 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <link rel="icon" href="../images/fitchat.jpeg">
+  <link rel="icon" href="/images/fitchat.jpeg">
   <title>FitChat - Conversa</title>
-  <link rel="stylesheet" href="../style/chat.css">
+  <link rel="stylesheet" href="/style/base.css">
+  <link rel="stylesheet" href="/style/chat.css">
 </head>
 <body>
-  <header>
-        <a href="../index.html">
-          <img class="imgHeader" src="../images/fitchat.jpeg" alt="Logo da Startup OnLock">
-        </a>
-        <nav>
-          <a href="../index.html">Home</a>
-          <a href="integrantes.html">Integrantes da Equipe</a>
-          <a href="#">Dúvidas</a>
-        </nav>
-    </header>
-  <div class="app" role="application" aria-label="Chat app demo">
+  <header class="nav">
+    <div class="container">
+      <a class="marca" href="/">
+        <img src="/images/fitchat.jpeg" alt="Logo do FitChat">
+        <span>FitChat</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="/">Home</a>
+        <a href="/views/chat.html" class="ativo">Chat</a>
+        <a href="/views/historico.html">Histórico</a>
+        <a href="/views/integrantes.html">Integrantes da Equipe</a>
+      </nav>
+      <div class="nav-acoes">
+        <span class="nav-usuario" data-usuario-nome></span>
+        <button class="btn btn-fantasma btn-pequeno" data-sair>Sair</button>
+        <button class="menu-toggle" aria-label="Abrir menu" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app" role="application" aria-label="Chat do FitChat">
     <main class="chat" role="main">
-      <div class="chat-header" aria-hidden="false">
-        <div class="avatar">AI</div>
-        <div>
+      <div class="chat-header">
+        <img class="avatar" src="/images/fitchat.jpeg" alt="">
+        <div class="chat-titulo">
           <div class="title">FitChat</div>
-          <div style="font-size:13px; color:#556;">Ativo</div>
+          <div class="status" id="status">online</div>
         </div>
+        <a class="chat-link-historico" href="/views/historico.html" title="Ver histórico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+          <span>Histórico</span>
+        </a>
       </div>
 
       <div class="chat-body" id="chatBody">
         <div class="msgs" id="messages" aria-live="polite" aria-atomic="false">
-          <!-- mensagens -->
+          <div class="carregando">Carregando conversa...</div>
         </div>
       </div>
-      <div class="composer" role="region" aria-label="composer">
-        <textarea id="input" placeholder="Digite uma mensagem... (Enter para enviar, Shift+Enter para nova linha)"></textarea>
-        <button id="send" class="send-btn">Enviar</button>
+
+      <div class="atalhos" aria-label="Respostas rápidas">
+        <button data-atalho="1">1 · Cadastrar</button>
+        <button data-atalho="2">2 · Consultar dia</button>
+        <button data-atalho="3">3 · Consultar mês</button>
+        <button data-atalho="4">4 · Excluir</button>
+        <button data-atalho="0">0 · Menu</button>
+      </div>
+
+      <div class="composer" role="region" aria-label="Escrever mensagem">
+        <textarea id="input" rows="1" placeholder="Digite uma mensagem... (Enter para enviar, Shift+Enter para nova linha)"></textarea>
+        <button id="send" class="send-btn" aria-label="Enviar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5v-6l8-2.5-8-2.5v-6L22 12z"/></svg>
+        </button>
       </div>
     </main>
   </div>
+
+  <script src="/script/api.js"></script>
+  <script src="/script/chat.js"></script>
 </body>
-<script src="../script/chat.js"></script>
 </html>

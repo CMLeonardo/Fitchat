@@ -1,0 +1,262 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Sarala:wght@400;700&display=swap');
+
+/* ---------- Identidade FitChat ---------- */
+:root {
+  --azul-escuro: #0B2C7D;
+  --azul-claro: #36B8FF;
+  --azul-medio: #1A5BC4;
+  --creme: #FFF2E7;
+  --gelo: rgb(211, 237, 241);
+  --gelo-forte: rgb(232, 244, 248);
+  --texto: #10203F;
+  --texto-suave: #4B5B78;
+  --verde: #25D366;
+  --perigo: #E5484D;
+  --vidro: rgba(255, 255, 255, 0.08);
+  --vidro-borda: rgba(232, 244, 248, 0.22);
+  --sombra: 0 18px 40px rgba(4, 18, 60, 0.28);
+  --raio: 20px;
+  --gradiente: linear-gradient(55deg, #0B2C7D, #36B8FF);
+  --fonte-titulo: 'Roboto', system-ui, sans-serif;
+  --fonte-texto: 'Sarala', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--gradiente);
+  background-attachment: fixed;
+  color: var(--gelo);
+  font-family: var(--fonte-texto);
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; }
+
+a { color: inherit; }
+
+.container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ---------- Navbar ---------- */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: rgba(11, 44, 125, 0.35);
+  border-bottom: 0.4px solid var(--vidro-borda);
+}
+
+.nav .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 76px;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  font-family: var(--fonte-titulo);
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--creme);
+}
+
+.marca img {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  font-size: 16px;
+  color: var(--gelo);
+  transition: color .2s;
+}
+
+.nav-links a:hover,
+.nav-links a.ativo { color: #fff; }
+
+.nav-links a.ativo { font-weight: 700; }
+
+.nav-acoes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-usuario {
+  font-size: 15px;
+  color: var(--creme);
+  white-space: nowrap;
+}
+
+.menu-toggle {
+  display: none;
+  background: none;
+  border: 1px solid var(--vidro-borda);
+  border-radius: 12px;
+  color: var(--creme);
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+
+/* ---------- Botões ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 16px;
+  font-family: var(--fonte-texto);
+  font-weight: 700;
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
+  border: 2px solid var(--gelo);
+  transition: transform .2s, background-position .3s ease-in-out, color .3s, box-shadow .2s;
+  white-space: nowrap;
+}
+
+.btn:active { transform: translateY(1px); }
+
+/* Mesmo efeito de preenchimento do botão original */
+.btn-contorno {
+  color: var(--gelo);
+  background-color: transparent;
+  background-image: linear-gradient(45deg, var(--gelo) 50%, transparent 50%);
+  background-position: 100%;
+  background-size: 400%;
+  box-shadow: 4px 5px 4px rgba(0, 0, 0, 0.25);
+}
+
+.btn-contorno:hover {
+  background-position: 0;
+  color: #2F2325;
+}
+
+.btn-solido {
+  background: var(--creme);
+  border-color: var(--creme);
+  color: var(--azul-escuro);
+  box-shadow: 0 10px 24px rgba(4, 18, 60, 0.3);
+}
+
+.btn-solido:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(4, 18, 60, 0.38);
+}
+
+.btn-pequeno {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+
+.btn-fantasma {
+  background: transparent;
+  border-color: var(--vidro-borda);
+  color: var(--gelo);
+}
+
+.btn-fantasma:hover { border-color: var(--gelo); color: #fff; }
+
+.btn[disabled] { opacity: .6; cursor: not-allowed; }
+
+/* ---------- Utilidades ---------- */
+.vidro {
+  background: var(--vidro);
+  border: 1px solid var(--vidro-borda);
+  border-radius: var(--raio);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 140%);
+  background: #fff;
+  color: var(--texto);
+  padding: 12px 20px;
+  border-radius: 14px;
+  box-shadow: var(--sombra);
+  font-size: 15px;
+  z-index: 100;
+  transition: transform .3s ease;
+  max-width: calc(100% - 32px);
+}
+
+.toast.visivel { transform: translate(-50%, 0); }
+.toast.erro { border-left: 4px solid var(--perigo); }
+
+:focus-visible {
+  outline: 3px solid var(--creme);
+  outline-offset: 2px;
+}
+
+/* ---------- Responsivo da navbar ---------- */
+@media (max-width: 860px) {
+  .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+
+  .nav-links {
+    position: absolute;
+    top: 76px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 8px 24px 20px;
+    background: rgba(11, 44, 125, 0.96);
+    border-bottom: 0.4px solid var(--vidro-borda);
+    display: none;
+  }
+
+  .nav-links.aberto { display: flex; }
+  .nav-links a { padding: 12px 0; width: 100%; }
+  .nav-usuario { display: none; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 0 16px; }
+  .marca span { display: none; }
+}

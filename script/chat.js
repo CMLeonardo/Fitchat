@@ -1,275 +1,169 @@
 /***********************************************
- * FitChat com menu de opções (1–4) e controle de fluxo
+ * FitChat — simulador de WhatsApp ligado ao backend
+ * O estado da conversa e as mensagens ficam salvos no servidor.
  ***********************************************/
+FitAPI.exigirLogin().then((usuario) => usuario && iniciarChat(usuario));
 
-const messagesEl = document.getElementById('messages');
-const inputEl = document.getElementById('input');
-const sendBtn = document.getElementById('send');
-const apiEndpointEl = document.getElementById('apiEndpoint');
-const apiKeyEl = document.getElementById('apiKey');
+function iniciarChat(usuario) {
+  const messagesEl = document.getElementById('messages');
+  const inputEl = document.getElementById('input');
+  const sendBtn = document.getElementById('send');
+  const statusEl = document.getElementById('status');
 
-// Estado principal do chat
-let state = {
-  id: 'default',
-  messages: JSON.parse(localStorage.getItem('chat_messages_v1') || '[]'),
-  loading: false
-};
+  let enviando = false;
+  let ultimoDia = null;
 
-// Estado da conversa (menu interativo)
-let conversationState = {
-  step: 'idle', // idle | cadastro | consulta_dia | consulta_mes | excluir
-  lastChoice: null
-};
+  FitAPI.montarNav(usuario);
 
-/* ------------------------------------ */
-/* Funções utilitárias e renderização   */
-/* ------------------------------------ */
-function renderMessages() {
-  messagesEl.innerHTML = '';
-  for (const m of state.messages) messagesEl.appendChild(renderMessageNode(m));
-  scrollToBottom();
-}
-
-function renderMessageNode(m) {
-  const node = document.createElement('div');
-  node.className = 'msg ' + (m.from === 'me' ? 'me' : 'bot');
-  node.dataset.id = m.id || '';
-  node.innerHTML = `
-    <div class="content">${escapeHtml(m.text)}</div>
-    <div class="meta">
-      <span>${m.from === 'me' ? 'Você' : 'FitChat'}</span><span>•</span><span>${formatTimestamp(m.ts)}</span>
-    </div>`;
-  return node;
-}
-
-function formatTimestamp(ts) {
-  const d = new Date(ts);
-  return d.toLocaleString();
-}
-
-function escapeHtml(str) {
-  if (!str) return '';
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/\n/g, '<br>');
-}
-
-function scrollToBottom() {
-  const body = document.getElementById('chatBody');
-  body.scrollTop = body.scrollHeight;
-}
-
-function saveState() {
-  localStorage.setItem('chat_messages_v1', JSON.stringify(state.messages));
-}
-
-function addMessage(from, text, opts = {}) {
-  const m = {
-    id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
-    from,
-    text,
-    ts: Date.now(),
-    ...opts
-  };
-  state.messages.push(m);
-  messagesEl.appendChild(renderMessageNode(m));
-  saveState();
-  scrollToBottom();
-  return m;
-}
-
-function showTyping() {
-  const el = document.createElement('div');
-  el.className = 'msg bot';
-  el.id = 'typingIndicator';
-  el.innerHTML = `
-    <div class="typing">
-      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
-    </div>
-    <div class="meta">
-      <span>FitChat</span><span>•</span><span>${formatTimestamp(Date.now())}</span>
-    </div>`;
-  messagesEl.appendChild(el);
-  scrollToBottom();
-}
-
-function removeTyping() {
-  const el = document.getElementById('typingIndicator');
-  if (el) el.remove();
-}
-
-/* ------------------------------------ */
-/* Chamada de API                       */
-/* ------------------------------------ */
-async function callApi(step, userInput = null) {
-  showTyping();
-  try {
-    let apiUrl = '';
-    let bodyData = {};
-
-    switch (step) {
-      case 'cadastro':
-        apiUrl = 'https://4pd15vzr1m.execute-api.sa-east-1.amazonaws.com/teste/exercicios';
-        method = 'POST';
-        bodyData = {
-          body: {
-            id_usuario: '1234',
-            resposta: userInput
-          }
-        };
-        break;
-
-      case 'consulta_dia':
-        apiUrl = 'https://4pd15vzr1m.execute-api.sa-east-1.amazonaws.com/teste/exercicios/consulta';
-        method = 'POST';
-        bodyData = {
-          body: {
-            id_usuario: '1234',
-            dia: userInput
-          }
-        };
-        break;
-
-      case 'consulta_mes':
-        apiUrl = 'https://4pd15vzr1m.execute-api.sa-east-1.amazonaws.com/teste/exercicios/consulta';
-        method = 'POST';
-        bodyData = {
-          body: {
-            id_usuario: '1234'
-          }
-        };
-        break;
-
-      case 'excluir':
-        apiUrl = 'https://4pd15vzr1m.execute-api.sa-east-1.amazonaws.com/teste/apagar';
-        method = 'POST';
-        bodyData = {
-          body: {
-            id_usuario: '1234',
-            id_registro: userInput
-          }
-        };
-        break;
-
-      default:
-        throw new Error('Etapa desconhecida.');
-    }
-
-    const res = await fetch(apiUrl, {
-      method: method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(bodyData)
-    });
-
-    removeTyping();
-
-    if (!res.ok) {
-      const errText = await res.text();
-      addMessage('bot', `❌ Erro: ${errText}`);
-    } else {
-      const data = await res.json();
-      const reply = data.body?.resposta || data.message || data.reply || JSON.stringify(data);
-      addMessage('bot', `✅ ${reply}`);
-    }
-
-  } catch (err) {
-    removeTyping();
-    addMessage('bot', `❌ Erro ao chamar API: ${err.message}`);
-  } finally {
-    conversationState = { step: 'idle', lastChoice: null };
-    addMessage(
-      'bot',
-      'O que deseja fazer agora?\n1 - Cadastrar\n2 - Consultar dia\n3 - Consultar mês\n4 - Excluir'
-    );
+  /* ------------------------------------ */
+  /* Renderização                         */
+  /* ------------------------------------ */
+  function chaveDia(ts) {
+    const d = new Date(ts);
+    return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
   }
-}
 
-/* ------------------------------------ */
-/* Controle principal de envio          */
-/* ------------------------------------ */
-async function handleSend() {
-  const text = inputEl.value.trim();
-  if (!text) return;
-  inputEl.value = '';
-  inputEl.focus();
-  addMessage('me', text);
+  function rotuloDia(ts) {
+    const d = new Date(ts);
+    const hoje = new Date();
+    const ontem = new Date();
+    ontem.setDate(hoje.getDate() - 1);
+    if (chaveDia(d) === chaveDia(hoje)) return 'Hoje';
+    if (chaveDia(d) === chaveDia(ontem)) return 'Ontem';
+    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+  }
 
-  // Etapa 1: menu principal
-  if (conversationState.step === 'idle') {
-    if (['1', '2', '3', '4'].includes(text)) {
-      switch (text) {
-        case '1':
-          conversationState.step = 'cadastro';
-          addMessage(
-            'bot',
-            'A opção selecionada foi: \n*1 - Cadastrar Nova Atividade*.\n\nVamos dar continuidade ao processo. Por favor, responda à pergunta abaixo:\n*Qual exercício você deseja cadastrar?*\n\nForneça um breve resumo com as seguintes informações:\n- Qual foi a atividade realizada?\n- Quanto tempo durou?\n- Como se sentiu durante o exercício?\n- Distância percorrida (se aplicável)?\n- Comeu algo antes?\n- Batimentos cardíacos (se souber)?'
-          );
-          break;
+  function hora(ts) {
+    return new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
 
-        case '2':
-          conversationState.step = 'consulta_dia';
-          addMessage(
-            'bot',
-            'A opção selecionada foi: \n*2 - Consultar Atividade do Dia*.\n\nPor favor, informe o dia no formato: dd/mm/aaaa'
-          );
-          break;
+  function adicionarSeparadorSeNecessario(ts) {
+    const chave = chaveDia(ts);
+    if (chave === ultimoDia) return;
+    ultimoDia = chave;
+    const sep = document.createElement('div');
+    sep.className = 'separador-dia';
+    sep.innerHTML = `<span>${rotuloDia(ts)}</span>`;
+    messagesEl.appendChild(sep);
+  }
 
-        case '3':
-          conversationState.step = 'consulta_mes';
-          addMessage(
-            'bot',
-            'A opção selecionada foi: \n*3 - Consultar Atividade do Mês*.\n\nEstamos processando as informações solicitadas. Aguarde um momento, por favor.'
-          );
-          // 👇 Chama automaticamente a API
-          await callApi('consulta_mes');
-          return;
+  function renderMensagem(m) {
+    adicionarSeparadorSeNecessario(m.criado_em);
+    const node = document.createElement('div');
+    node.className = 'msg ' + (m.remetente === 'me' ? 'me' : 'bot');
+    node.dataset.id = m.id || '';
+    node.innerHTML = `
+      <div class="content">${formatarWhats(m.texto)}</div>
+      <div class="meta">
+        <span>${hora(m.criado_em)}</span>${m.remetente === 'me' ? '<span class="check" aria-label="enviada">✓✓</span>' : ''}
+      </div>`;
+    messagesEl.appendChild(node);
+    return node;
+  }
 
-        case '4':
-          conversationState.step = 'excluir';
-          addMessage(
-            'bot',
-            'A opção selecionada foi: \n*4 - Excluir uma Atividade*.\n\nPor favor, digite o ID do exercício que deseja deletar.'
-          );
-          break;
+  function scrollToBottom() {
+    const body = document.getElementById('chatBody');
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function mostrarDigitando() {
+    const el = document.createElement('div');
+    el.className = 'msg bot';
+    el.id = 'typingIndicator';
+    el.innerHTML = '<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+    messagesEl.appendChild(el);
+    statusEl.textContent = 'digitando...';
+    scrollToBottom();
+  }
+
+  function removerDigitando() {
+    const el = document.getElementById('typingIndicator');
+    if (el) el.remove();
+    statusEl.textContent = 'online';
+  }
+
+  const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  /* ------------------------------------ */
+  /* Carregar conversa salva              */
+  /* ------------------------------------ */
+  async function carregar() {
+    try {
+      const { mensagens } = await FitAPI.req('/chat/mensagens');
+      messagesEl.innerHTML = '';
+      ultimoDia = null;
+      mensagens.forEach(renderMensagem);
+      scrollToBottom();
+    } catch (err) {
+      messagesEl.innerHTML = `<div class="carregando erro">❌ ${escaparHtml(err.message)}</div>`;
+    }
+  }
+
+  /* ------------------------------------ */
+  /* Envio                                */
+  /* ------------------------------------ */
+  async function enviar(textoForcado) {
+    const texto = (textoForcado ?? inputEl.value).trim();
+    if (!texto || enviando) return;
+
+    enviando = true;
+    sendBtn.disabled = true;
+    inputEl.value = '';
+    ajustarAltura();
+    inputEl.focus();
+
+    // Mostra a mensagem imediatamente (otimista)
+    const provisoria = renderMensagem({ remetente: 'me', texto, criado_em: new Date().toISOString() });
+    scrollToBottom();
+    mostrarDigitando();
+
+    try {
+      const [resposta] = await Promise.all([
+        FitAPI.req('/chat/mensagens', { method: 'POST', body: { texto } }),
+        esperar(500) // pequena pausa para parecer uma conversa real
+      ]);
+      provisoria.dataset.id = resposta.enviada.id;
+      removerDigitando();
+
+      for (let i = 0; i < resposta.respostas.length; i++) {
+        if (i > 0) {
+          mostrarDigitando();
+          await esperar(450);
+          removerDigitando();
+        }
+        renderMensagem(resposta.respostas[i]);
+        scrollToBottom();
       }
-      return;
-    } else {
-      addMessage(
-        'bot',
-        'Por favor, escolha uma opção válida:\n1 - Cadastrar\n2 - Consultar dia\n3 - Consultar mês\n4 - Excluir'
-      );
-      return;
+    } catch (err) {
+      removerDigitando();
+      provisoria.classList.add('falhou');
+      renderMensagem({ remetente: 'bot', texto: `❌ ${err.message}`, criado_em: new Date().toISOString() });
+      scrollToBottom();
+    } finally {
+      enviando = false;
+      sendBtn.disabled = false;
     }
   }
 
-  // Etapa 2: conforme o estado atual
-  await callApi(conversationState.step, text);
-}
-
-/* ------------------------------------ */
-/* Eventos e inicialização              */
-/* ------------------------------------ */
-sendBtn.addEventListener('click', handleSend);
-inputEl.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    handleSend();
+  function ajustarAltura() {
+    inputEl.style.height = 'auto';
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + 'px';
   }
-});
 
-renderMessages();
-
-// Resetar mensagens ao recarregar
-window.addEventListener('load', () => {
-  localStorage.setItem('chat_messages_v1', JSON.stringify([]));
-});
-
-// Mensagem inicial de boas-vindas
-if (state.messages.length === 0) {
-  addMessage(
-    'bot',
-    'Olá, tudo bem?\n\nSeja bem-vindo ao FitChat - seu gerenciador de bem-estar inteligente!\n\nEscolha uma opção:\n\n*1* - Cadastrar Nova Atividade\n*2* - Consultar Atividade do Dia\n*3* - Consultar Atividade do Mês\n*4* - Excluir uma Atividade\n\n*FitChat*: prático, eficiente e *feito para você*'
+  /* ------------------------------------ */
+  /* Eventos                              */
+  /* ------------------------------------ */
+  sendBtn.addEventListener('click', () => enviar());
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      enviar();
+    }
+  });
+  inputEl.addEventListener('input', ajustarAltura);
+  document.querySelectorAll('[data-atalho]').forEach((b) =>
+    b.addEventListener('click', () => enviar(b.dataset.atalho))
   );
+
+  carregar();
 }

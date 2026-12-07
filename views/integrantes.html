@@ -1,39 +1,62 @@
 <!DOCTYPE html>
-<html lang="pt-br">
-    <head>
-       <meta charset="UTF-8">
-       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-       <link rel="stylesheet" href="../style/integrantes.css">
-       <link rel="stylesheet" href="../style.css">
-      <title>Academ.ia - Integrantes</title>
-    </head>
-    <body>
-        <header>
-            <a href="../index.html"><img src="../img/Academ_ia.png" alt="logo" title="logo"></a>
-            <a href="../index.html">Início</a>
-            <a href="../views/playlist.html">Músicas</a>
-        </header>
-        <div class="main">
-            <div class="conteudo">
-                <h1>Membros do Grupo</h1>
-                <div class="integrantes">
-                    <div class="integrantes_img">
-                        <h2>Cesar Leonardo</h2>
-                        <img src="../img/Cesar.jpg" alt="">
-                        <p>RGM - 43643752</p>
-                    </div>
-                    <div class="integrantes_img">
-                        <h2>Alan Max</h2>
-                        <img src="../img/Matheus.jpg" alt="">
-                        <p>RGM - 42674158</p>
-                    </div>
-                    <div class="integrantes_img">
-                        <h2>Bruno Leonardo</h2>
-                        <img src="../img/Bruno.jpg" alt="">
-                        <p>RGM - 43642268</p>
-                    </div>
-                </div>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/images/fitchat.jpeg">
+    <title>FitChat — Integrantes</title>
+    <link rel="stylesheet" href="/style/base.css">
+    <link rel="stylesheet" href="/style/integrantes.css">
+</head>
+<body>
+    <header class="nav">
+        <div class="container">
+            <a class="marca" href="/">
+                <img src="/images/fitchat.jpeg" alt="Logo do FitChat">
+                <span>FitChat</span>
+            </a>
+            <nav class="nav-links" aria-label="Navegação principal">
+                <a href="/">Home</a>
+                <a href="/views/chat.html">Chat</a>
+                <a href="/views/historico.html">Histórico</a>
+                <a href="/views/integrantes.html" class="ativo">Integrantes da Equipe</a>
+            </nav>
+            <div class="nav-acoes">
+                <button class="menu-toggle" aria-label="Abrir menu" aria-expanded="false">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
             </div>
         </div>
-    </body>
+    </header>
+
+    <main class="container equipe">
+        <h1>Membros do Grupo</h1>
+        <p class="equipe-sub">As pessoas por trás do FitChat.</p>
+        <div class="integrantes">
+            <article class="integrante vidro">
+                <span class="iniciais" aria-hidden="true">CL</span>
+                <h2>Cesar Morales Leonardo</h2>
+                <p>RGM - 43643752</p>
+            </article>
+            <article class="integrante vidro">
+                <span class="iniciais" aria-hidden="true">AM</span>
+                <h2>Eduardo Mollemberg Gonçalves</h2>
+                <p>RGM - 45626987</p>
+            </article>
+            <article class="integrante vidro">
+                <span class="iniciais" aria-hidden="true">AM</span>
+                <h2>Luis Felipe Colaboni Cabral</h2>
+                <p>RGM - 41949731</p>
+            </article>
+            <article class="integrante vidro">
+                <span class="iniciais" aria-hidden="true">BL</span>
+                <h2>Bruno Morales Leonardo</h2>
+                <p>RGM - 43642268</p>
+            </article>
+        </div>
+    </main>
+
+    <script src="/script/api.js"></script>
+    <script src="/script/integrantes.js"></script>
+</body>
 </html>

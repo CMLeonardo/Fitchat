@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FitChat: registre seus exercícios conversando, descubra quantas calorias gastou e acompanhe sua evolução — tudo no estilo WhatsApp.">
+    <link rel="icon" href="/images/fitchat.jpeg">
+    <title>FitChat — Seu companheiro para ver calorias</title>
+    <link rel="stylesheet" href="/style/base.css">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header class="nav">
+        <div class="container">
+            <a class="marca" href="/">
+                <img src="/images/fitchat.jpeg" alt="Logo do FitChat">
+                <span>FitChat</span>
+            </a>
+
+            <nav class="nav-links" aria-label="Navegação principal">
+                <a href="#como-funciona">Como funciona</a>
+                <a href="#recursos">Recursos</a>
+                <a href="#comandos">Comandos</a>
+                <a href="/views/integrantes.html">Equipe</a>
+            </nav>
+
+            <div class="nav-acoes">
+                <!-- Visitante -->
+                <div class="so-visitante">
+                    <a class="btn btn-contorno btn-pequeno" href="/views/login.html">Entrar</a>
+                </div>
+                <!-- Logado -->
+                <div class="so-logado">
+                    <span class="nav-usuario" data-usuario-nome></span>
+                    <a class="btn btn-fantasma btn-pequeno" href="/views/historico.html">Histórico</a>
+                    <a class="btn btn-solido btn-pequeno" href="/views/chat.html">Abrir chat</a>
+                </div>
+                <button class="menu-toggle" aria-label="Abrir menu" aria-expanded="false">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ============ HERO ============ -->
+        <section class="hero">
+            <div class="container hero-grid">
+                <div class="hero-texto">
+                    <span class="selo">
+                        <span class="pulso"></span>
+                        Direto no chat, sem baixar nada
+                    </span>
+                    <h1>Contar calorias agora é tão fácil quanto <em>mandar uma mensagem.</em></h1>
+                    <p class="hero-sub">
+                        Conte para o FitChat o exercício que você fez — do jeito que você falaria com um amigo.
+                        Ele identifica a atividade, estima as calorias gastas e guarda tudo no seu histórico.
+                    </p>
+                    <div class="hero-ctas">
+                        <a class="btn btn-solido" href="/views/login.html?modo=cadastro" data-cta-principal>
+                            Começar agora
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </a>
+                        <a class="btn btn-contorno" href="#como-funciona">Ver como funciona</a>
+                    </div>
+                    <ul class="hero-numeros">
+                        <li><strong>14+</strong><span>esportes reconhecidos</span></li>
+                        <li><strong>4</strong><span>comandos simples</span></li>
+                        <li><strong>0</strong><span>apps para instalar</span></li>
+                    </ul>
+                </div>
+
+                <!-- Celular com conversa animada -->
+                <div class="hero-visual" aria-hidden="true">
+                    <div class="brilho"></div>
+                    <div class="celular">
+                        <div class="celular-topo">
+                            <img src="/images/fitchat.jpeg" alt="">
+                            <div>
+                                <strong>FitChat</strong>
+                                <small>online</small>
+                            </div>
+                        </div>
+                        <div class="celular-conversa">
+                            <div class="bolha bot b1">Escolha uma opção:<br><b>1</b> - Cadastrar atividade<br><b>2</b> - Consultar dia<br><b>3</b> - Consultar mês</div>
+                            <div class="bolha eu b2">1</div>
+                            <div class="bolha eu b3">Corri 5 km em 30 minutos, foi puxado! 🏃</div>
+                            <div class="digitando b4"><i></i><i></i><i></i></div>
+                            <div class="bolha bot b5">✅ <b>Atividade registrada!</b><br>🏃 Corrida • 30 min • 5 km<br>🔥 <b>394 kcal</b></div>
+                        </div>
+                        <div class="celular-input">
+                            <span>Digite uma mensagem</span>
+                            <i>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5v-6l8-2.5-8-2.5v-6L22 12z"/></svg>
+                            </i>
+                        </div>
+                    </div>
+                    <div class="card-flutuante cf1">
+                        <span class="cf-icone">🔥</span>
+                        <div><strong>1.240 kcal</strong><small>nesta semana</small></div>
+                    </div>
+                    <div class="card-flutuante cf2">
+                        <span class="cf-icone">📈</span>
+                        <div><strong>+18%</strong><small>vs. mês passado</small></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ RECURSOS ============ -->
+        <section class="secao" id="recursos">
+            <div class="container">
+                <div class="secao-cabecalho revelar">
+                    <span class="secao-rotulo">No que esse sistema lhe auxilia?</span>
+                    <h2>Tudo o que você precisa para entender o seu gasto calórico</h2>
+                </div>
+                <div class="grade-recursos">
+                    <article class="recurso vidro revelar">
+                        <div class="recurso-icone">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg>
+                        </div>
+                        <h3>Contagem calórica descomplicada</h3>
+                        <p>Entenda quantas calorias cada treino queima com base na atividade, duração, intensidade e no seu peso.</p>
+                    </article>
+                    <article class="recurso vidro revelar">
+                        <div class="recurso-icone">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.5A8.4 8.4 0 1 1 21 11.5z"/></svg>
+                        </div>
+                        <h3>Tudo em formato de conversa</h3>
+                        <p>Nada de formulários: escreva como no WhatsApp e o FitChat entende. Sem precisar baixar nenhum app.</p>
+                    </article>
+                    <article class="recurso vidro revelar">
+                        <div class="recurso-icone">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+                        </div>
+                        <h3>Controle de progresso</h3>
+                        <p>Veja suas calorias por dia e a evolução mês a mês, com resumos claros direto no chat.</p>
+                    </article>
+                    <article class="recurso vidro revelar">
+                        <div class="recurso-icone">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+                        </div>
+                        <h3>Histórico pessoal</h3>
+                        <p>Cada interação fica salva na sua conta: atividades, consultas e conversas, para você revisitar quando quiser.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ COMO FUNCIONA ============ -->
+        <section class="secao secao-destaque" id="como-funciona">
+            <div class="container">
+                <div class="secao-cabecalho revelar">
+                    <span class="secao-rotulo">Como funciona</span>
+                    <h2>Três passos, menos de um minuto</h2>
+                </div>
+                <ol class="passos">
+                    <li class="passo revelar">
+                        <span class="passo-num">1</span>
+                        <h3>Crie sua conta</h3>
+                        <p>Cadastre-se com nome, e-mail e peso. O peso deixa a estimativa de calorias mais precisa.</p>
+                    </li>
+                    <li class="passo revelar">
+                        <span class="passo-num">2</span>
+                        <h3>Conte seu treino</h3>
+                        <p>Abra o chat, escolha a opção <b>1</b> e descreva o exercício: atividade, tempo, distância e como se sentiu.</p>
+                    </li>
+                    <li class="passo revelar">
+                        <span class="passo-num">3</span>
+                        <h3>Acompanhe a evolução</h3>
+                        <p>Consulte o dia, o mês ou abra o histórico com gráfico das últimas duas semanas.</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- ============ COMANDOS ============ -->
+        <section class="secao" id="comandos">
+            <div class="container comandos-grid">
+                <div class="revelar">
+                    <span class="secao-rotulo">Comandos</span>
+                    <h2>Um menu que cabe numa mensagem</h2>
+                    <p class="secao-texto">
+                        O FitChat funciona como um atendimento de WhatsApp: você digita o número da opção e ele conduz o resto.
+                        Digite <b>0</b> a qualquer momento para voltar ao menu.
+                    </p>
+                    <a class="btn btn-contorno" href="/views/chat.html" data-cta-chat>Testar no chat</a>
+                </div>
+                <ul class="lista-comandos">
+                    <li class="comando vidro revelar">
+                        <kbd>1</kbd>
+                        <div><strong>Cadastrar atividade</strong><span>"Pedalei 20 km em 1h10, treino leve"</span></div>
+                    </li>
+                    <li class="comando vidro revelar">
+                        <kbd>2</kbd>
+                        <div><strong>Consultar o dia</strong><span>Informe a data ou digite "hoje" / "ontem"</span></div>
+                    </li>
+                    <li class="comando vidro revelar">
+                        <kbd>3</kbd>
+                        <div><strong>Resumo do mês</strong><span>Total de calorias, dias ativos e esporte favorito</span></div>
+                    </li>
+                    <li class="comando vidro revelar">
+                        <kbd>4</kbd>
+                        <div><strong>Excluir atividade</strong><span>Mostra seus últimos registros e apaga pelo ID</span></div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ============ ESPORTES ============ -->
+        <section class="secao secao-compacta">
+            <div class="container revelar">
+                <p class="esportes-titulo">Atividades que o FitChat reconhece</p>
+                <ul class="esportes">
+                    <li>🏃 Corrida</li><li>🚶 Caminhada</li><li>🚴 Ciclismo</li><li>🏊 Natação</li>
+                    <li>🏋️ Musculação</li><li>🔥 Crossfit / HIIT</li><li>⚽ Futebol</li><li>🏐 Vôlei</li>
+                    <li>🏀 Basquete</li><li>🎾 Tênis</li><li>🥊 Lutas</li><li>💃 Dança</li>
+                    <li>🧘 Yoga</li><li>🪢 Pular corda</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ============ CTA FINAL ============ -->
+        <section class="secao">
+            <div class="container">
+                <div class="cta-final vidro revelar">
+                    <img src="/images/fitchat.jpeg" alt="">
+                    <div>
+                        <h2>Pronto para o próximo treino?</h2>
+                        <p>Crie sua conta gratuita e registre sua primeira atividade agora mesmo.</p>
+                    </div>
+                    <a class="btn btn-solido" href="/views/login.html?modo=cadastro" data-cta-principal>Começar agora</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="rodape">
+        <div class="container rodape-grid">
+            <a class="marca" href="/">
+                <img src="/images/fitchat.jpeg" alt="Logo do FitChat">
+                <span>FitChat</span>
+            </a>
+            <nav aria-label="Rodapé">
+                <a href="#recursos">Recursos</a>
+                <a href="#comandos">Comandos</a>
+                <a href="/views/historico.html">Histórico</a>
+                <a href="/views/integrantes.html">Equipe</a>
+            </nav>
+            <p>© <span id="ano"></span> FitChat • Seu companheiro para ver calorias</p>
+        </div>
+    </footer>
+
+    <script src="/script/api.js"></script>
+    <script src="/script/landing.js"></script>
+</body>
+</html>

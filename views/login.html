@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/images/fitchat.jpeg">
+    <title>FitChat — Entrar</title>
+    <link rel="stylesheet" href="/style/base.css">
+    <link rel="stylesheet" href="/style/login.css">
+</head>
+<body>
+    <main class="login-pagina">
+        <section class="login-marca" aria-hidden="true">
+            <a class="marca" href="/">
+                <img src="/images/fitchat.jpeg" alt="">
+                <span>FitChat</span>
+            </a>
+            <div>
+                <h1>Seu companheiro para ver calorias.</h1>
+                <p>Entre para conversar com o FitChat e manter todo o seu histórico de treinos salvo na sua conta.</p>
+            </div>
+            <ul>
+                <li><span>💬</span> Registre exercícios conversando</li>
+                <li><span>🔥</span> Estimativa de calorias pelo seu peso</li>
+                <li><span>📊</span> Histórico e evolução mês a mês</li>
+            </ul>
+        </section>
+
+        <section class="login-card">
+            <a class="marca marca-mobile" href="/">
+                <img src="/images/fitchat.jpeg" alt="Logo do FitChat">
+                <span>FitChat</span>
+            </a>
+
+            <div class="abas" role="tablist">
+                <button role="tab" id="aba-entrar" aria-selected="true" data-aba="entrar">Entrar</button>
+                <button role="tab" id="aba-cadastro" aria-selected="false" data-aba="cadastro">Criar conta</button>
+            </div>
+
+            <!-- Login -->
+            <form id="form-entrar" class="formulario" novalidate>
+                <h2>Bem-vindo de volta 👋</h2>
+                <p class="form-sub">Acesse sua conta para continuar.</p>
+
+                <label>E-mail
+                    <input type="email" name="email" autocomplete="email" required placeholder="voce@email.com">
+                </label>
+                <label>Senha
+                    <input type="password" name="senha" autocomplete="current-password" required placeholder="Sua senha">
+                </label>
+
+                <p class="form-erro" role="alert"></p>
+                <button class="btn btn-azul" type="submit">Entrar</button>
+                <p class="form-rodape">Ainda não tem conta? <a href="#" data-ir="cadastro">Crie agora</a></p>
+            </form>
+
+            <!-- Cadastro -->
+            <form id="form-cadastro" class="formulario" novalidate hidden>
+                <h2>Crie sua conta</h2>
+                <p class="form-sub">Leva menos de um minuto.</p>
+
+                <label>Nome
+                    <input type="text" name="nome" autocomplete="name" required placeholder="Como quer ser chamado?">
+                </label>
+                <label>E-mail
+                    <input type="email" name="email" autocomplete="email" required placeholder="voce@email.com">
+                </label>
+                <div class="linha">
+                    <label>Senha
+                        <input type="password" name="senha" autocomplete="new-password" required minlength="6" placeholder="Mín. 6 caracteres">
+                    </label>
+                    <label>Peso (kg)
+                        <input type="number" name="peso_kg" min="25" max="350" step="0.1" placeholder="70">
+                    </label>
+                </div>
+                <p class="dica">O peso é usado para estimar as calorias. Você pode alterá-lo depois no histórico.</p>
+
+                <p class="form-erro" role="alert"></p>
+                <button class="btn btn-azul" type="submit">Criar conta e entrar</button>
+                <p class="form-rodape">Já tem conta? <a href="#" data-ir="entrar">Entrar</a></p>
+            </form>
+
+            <a class="voltar" href="/">← Voltar para a página inicial</a>
+        </section>
+    </main>
+
+    <script src="/script/api.js"></script>
+    <script src="/script/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fitchat
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-fitchat}
+      POSTGRES_DB: fitchat
+      TZ: America/Sao_Paulo
+    volumes:
+      - fitchat_dados:/var/lib/postgresql/data
+    # Sem "ports": o banco só é acessível pela rede interna do Docker
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fitchat -d fitchat"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    image: fitchat:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://fitchat:${DB_PASSWORD:-fitchat}@db:5432/fitchat
+      # Sem JWT_SECRET forte o app gera um aleatório (sessões caem ao reiniciar)
+      JWT_SECRET: ${JWT_SECRET:-}
+      # true quando o site estiver em HTTPS
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    # Endurecimento do container
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  fitchat_dados:

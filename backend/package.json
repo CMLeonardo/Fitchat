@@ -1,0 +1,17 @@
+{
+  "name": "fitchat-backend",
+  "version": "1.0.0",
+  "description": "API do FitChat: autenticação, simulador de chat e histórico de atividades",
+  "main": "src/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1"
+  }
+}

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/images/fitchat.jpeg">
+    <title>FitChat — Meu histórico</title>
+    <link rel="stylesheet" href="/style/base.css">
+    <link rel="stylesheet" href="/style/historico.css">
+</head>
+<body>
+    <header class="nav">
+        <div class="container">
+            <a class="marca" href="/">
+                <img src="/images/fitchat.jpeg" alt="Logo do FitChat">
+                <span>FitChat</span>
+            </a>
+            <nav class="nav-links" aria-label="Navegação principal">
+                <a href="/">Home</a>
+                <a href="/views/chat.html">Chat</a>
+                <a href="/views/historico.html" class="ativo">Histórico</a>
+                <a href="/views/integrantes.html">Integrantes da Equipe</a>
+            </nav>
+            <div class="nav-acoes">
+                <span class="nav-usuario" data-usuario-nome></span>
+                <button class="btn btn-fantasma btn-pequeno" data-sair>Sair</button>
+                <button class="menu-toggle" aria-label="Abrir menu" aria-expanded="false">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container historico">
+        <!-- Cabeçalho -->
+        <section class="topo">
+            <div>
+                <p class="topo-rotulo">Meu histórico</p>
+                <h1 id="saudacao">Olá!</h1>
+                <p class="topo-sub">Tudo o que você fez no FitChat fica guardado aqui.</p>
+            </div>
+            <div class="topo-acoes">
+                <button class="btn btn-fantasma btn-pequeno" id="btn-perfil">Editar perfil</button>
+                <a class="btn btn-solido btn-pequeno" href="/views/chat.html">Abrir chat</a>
+            </div>
+        </section>
+
+        <!-- Perfil -->
+        <form class="painel perfil" id="form-perfil" hidden>
+            <label>Nome <input name="nome" required></label>
+            <label>Peso (kg) <input name="peso_kg" type="number" min="25" max="350" step="0.1" required></label>
+            <div class="perfil-acoes">
+                <button type="button" class="btn-texto" id="cancelar-perfil">Cancelar</button>
+                <button type="submit" class="btn-azul-pequeno">Salvar</button>
+            </div>
+            <p class="perfil-dica">O peso é usado para calcular as calorias das próximas atividades.</p>
+        </form>
+
+        <!-- Indicadores -->
+        <section class="indicadores" aria-label="Resumo">
+            <article class="painel indicador">
+                <span class="ind-rotulo">Calorias no total</span>
+                <strong id="ind-kcal">—</strong>
+                <span class="ind-extra" id="ind-kcal-extra"></span>
+            </article>
+            <article class="painel indicador">
+                <span class="ind-rotulo">Atividades registradas</span>
+                <strong id="ind-atividades">—</strong>
+                <span class="ind-extra" id="ind-tempo"></span>
+            </article>
+            <article class="painel indicador">
+                <span class="ind-rotulo">Calorias neste mês</span>
+                <strong id="ind-kcal-mes">—</strong>
+                <span class="ind-extra" id="ind-ativ-mes"></span>
+            </article>
+            <article class="painel indicador">
+                <span class="ind-rotulo">Dias ativos no mês</span>
+                <strong id="ind-dias-mes">—</strong>
+                <span class="ind-extra" id="ind-dias-total"></span>
+            </article>
+        </section>
+
+        <!-- Gráfico + ranking -->
+        <section class="linha-graficos">
+            <article class="painel grafico-painel">
+                <header class="painel-cabecalho">
+                    <h2>Calorias por dia</h2>
+                    <span class="painel-sub">Últimos 14 dias</span>
+                </header>
+                <div class="grafico" id="grafico" role="img" aria-label="Gráfico de barras das calorias gastas por dia nos últimos 14 dias"></div>
+                <div class="tooltip" id="tooltip" role="status" hidden></div>
+                <details class="tabela-dados">
+                    <summary>Ver dados em tabela</summary>
+                    <table id="tabela-grafico"><thead><tr><th>Dia</th><th>Calorias</th></tr></thead><tbody></tbody></table>
+                </details>
+            </article>
+
+            <article class="painel ranking-painel">
+                <header class="painel-cabecalho">
+                    <h2>Mais praticadas</h2>
+                    <span class="painel-sub">Por calorias</span>
+                </header>
+                <ol class="ranking" id="ranking"></ol>
+            </article>
+        </section>
+
+        <!-- Abas -->
+        <section class="painel abas-painel">
+            <div class="abas" role="tablist">
+                <button role="tab" aria-selected="true" data-aba="atividades">Atividades</button>
+                <button role="tab" aria-selected="false" data-aba="eventos">Linha do tempo</button>
+                <button role="tab" aria-selected="false" data-aba="conversas">Conversas</button>
+            </div>
+
+            <!-- Atividades -->
+            <div class="aba" id="aba-atividades">
+                <div class="filtros">
+                    <label>Mês
+                        <input type="month" id="filtro-mes">
+                    </label>
+                    <button class="btn-texto" id="limpar-filtro">Ver todas</button>
+                </div>
+                <div class="tabela-rolagem">
+                    <table class="tabela">
+                        <thead>
+                            <tr><th>ID</th><th>Data</th><th>Atividade</th><th>Duração</th><th>Distância</th><th class="num">Calorias</th><th></th></tr>
+                        </thead>
+                        <tbody id="lista-atividades"></tbody>
+                    </table>
+                </div>
+                <p class="vazio" id="vazio-atividades" hidden>Nenhuma atividade encontrada. Abra o <a href="/views/chat.html">chat</a> e use a opção <b>1</b> para registrar.</p>
+            </div>
+
+            <!-- Linha do tempo -->
+            <div class="aba" id="aba-eventos" hidden>
+                <ol class="timeline" id="timeline"></ol>
+                <p class="vazio" id="vazio-eventos" hidden>Nenhuma ação registrada ainda.</p>
+                <button class="btn-texto centro" id="mais-eventos" hidden>Carregar mais</button>
+            </div>
+
+            <!-- Conversas -->
+            <div class="aba" id="aba-conversas" hidden>
+                <div class="conversas">
+                    <ul class="dias-conversa" id="dias-conversa"></ul>
+                    <div class="conversa-visor" id="conversa-visor">
+                        <p class="vazio">Selecione um dia para rever a conversa.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/script/api.js"></script>
+    <script src="/script/historico.js"></script>
+</body>
+</html>
